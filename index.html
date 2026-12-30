@@ -4,45 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jojo — 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #000000;
-      --surface: #0a0a0c;
-      --ink: #ffffff;
-      --muted: rgba(255, 255, 255, 0.62);
-      --pink: #ff6ea8;
-      --pink-glow: rgba(255, 110, 168, 0.34);
-      --line: rgba(255, 255, 255, 0.14);
-      --line-pink: rgba(255, 110, 168, 0.45);
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      background: #000000;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
       overflow-x: hidden;
     }
 
-    body {
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      position: relative;
-    }
-
-    /* توهج خلفي خفيف جداً بدون ما يطفي الألوان */
-    .ambient {
+    body::before {
+      content: "";
       position: fixed;
-      inset: -20%;
-      background:
-        radial-gradient(circle at 50% 22%, rgba(255, 110, 168, 0.14), transparent 42%),
-        radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.04), transparent 45%);
+      inset: 0;
+      background: radial-gradient(circle at 50% 18%, rgba(255, 110, 168, 0.16), transparent 55%);
       pointer-events: none;
       z-index: 0;
     }
@@ -62,42 +43,215 @@
       text-align: center;
     }
 
-    .top-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 18px;
+    .pill {
+      display: inline-block;
+      padding: 6px 16px;
       border-radius: 999px;
-      border: 1px solid var(--line-pink);
-      background: rgba(255, 110, 168, 0.08);
+      border: 1px solid rgba(255, 110, 168, 0.45);
+      background: rgba(255, 110, 168, 0.1);
       color: #ffc4dc;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     h1 {
-      font-size: clamp(2rem, 5.5vw, 3.2rem);
+      font-size: clamp(2rem, 5.5vw, 3.1rem);
       font-weight: 900;
-      line-height: 1.18;
-      color: var(--ink);
-      text-shadow: 0 0 36px var(--pink-glow);
+      line-height: 1.2;
       margin-bottom: 10px;
+      text-shadow: 0 0 28px rgba(255, 110, 168, 0.35);
     }
 
-    h1 span {
-      color: var(--pink);
-    }
+    h1 span { color: #ff6ea8; }
 
-    .lead {
-      font-size: clamp(1rem, 2.3vw, 1.18rem);
-      color: var(--muted);
-      margin-bottom: 34px;
+    .sub {
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 1.08rem;
+      margin-bottom: 30px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom:
+      margin-bottom: 28px;
+    }
+
+    .tile {
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 2px solid #ff6ea8;
+      border-radius: 22px;
+      padding: 20px 10px;
+    }
+
+    .num {
+      font-size: clamp(2rem, 5.5vw, 3.3rem);
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .lbl {
+      margin-top: 8px;
+      color: #ff85b6;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 0;
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .btn-pink {
+      background: rgba(255, 110, 168, 0.18);
+      color: #ffd6e7;
+      border: 1px solid rgba(255, 110, 168, 0.5);
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    #ending {
+      display: none;
+      margin-top: 26px;
+      padding: 26px 22px;
+      border-radius: 24px;
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 110, 168, 0.45);
+    }
+
+    #ending .kicker {
+      color: #ff6ea8;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    #ending p {
+      font-size: 1.2rem;
+      line-height: 2;
+      white-space: pre-line;
+    }
+
+    #yt-box {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <main class="wrap">
+    <div class="pill">2027 • 00:00</div>
+    <h1>كل ثانية تقرّبني من <span>جوجو</span></h1>
+    <p class="sub">أول لحظة في السنة الجديدة لها حكاية ثانية</p>
+
+    <section class="grid">
+      <div class="tile"><div class="num" id="d">00</div><div class="lbl">أيام</div></div>
+      <div class="tile"><div class="num" id="h">00</div><div class="lbl">ساعات</div></div>
+      <div class="tile"><div class="num" id="m">00</div><div class="lbl">دقائق</div></div>
+      <div class="tile"><div class="num" id="s">00</div><div class="lbl">ثواني</div></div>
+    </section>
+
+    <div class="btns">
+      <button class="btn-white" id="audioBtn" type="button">تشغيل الأغنية</button>
+      <!-- زر معاينة مؤقت للاختبار — احذفه بعدين -->
+      <button class="btn-pink" id="previewBtn" type="button">معاينة لحظة الصفر</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <section id="ending">
+      <div class="kicker">♡ 2027</div>
+      <!-- غيّر النص هنا بكلامك بالضبط -->
+      <p id="finalMessage">اكتب كلامك هنا لجوجو، وبيطلع أول ما ينتهي العدّاد.</p>
+    </section>
+  </main>
+
+  <div id="yt-box"><div id="player"></div></div>
+
+  <script>
+    const target = new Date("2027-01-01T00:00:00").getTime();
+    const dEl = document.getElementById("d");
+    const hEl = document.getElementById("h");
+    const mEl = document.getElementById("m");
+    const sEl = document.getElementById("s");
+    const ending = document.getElementById("ending");
+    const statusEl = document.getElementById("status");
+    const previewBtn = document.getElementById("previewBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+    let done = false;
+    let isPlaying = false;
+    let ytPlayer = null;
+    let ytReady = false;
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
+        celebrate();
+        return;
+      }
+      dEl.textContent = pad(Math.floor(diff / 86400000));
+      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
+      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+
+    function startSong() {
+      isPlaying = true;
+      audioBtn.textContent = "إيقاف الأغنية";
+      if (!ytReady || !ytPlayer) {
+        statusEl.textContent = "جاري تجهيز الأغنية...";
+        return;
+      }
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+        statusEl.textContent = "كل سنة حبك أظل — حسين غزال";
+      } catch (e) {
+        statusEl.textContent = "اضغط تشغيل الأغنية لتفعيل الصوت";
+      }
+    }
+
+    function stopSong() {
+      isPlaying = false;
+      audioBtn.textContent = "تشغيل الأغنية";
+      statusEl.textContent = "";
+      if (ytReady && ytPlayer) {
+        try { ytPlayer.pauseVideo(); } catch (e) {}

@@ -42,7 +42,7 @@
 
     .scene {
       position: relative;
-      z-index: 2;
+      z-index: 5;
       width: 100%;
       max-width: 680px;
       text-align: center;
@@ -65,11 +65,39 @@
       text-shadow: 0 0 36px rgba(255, 133, 184, 0.25);
     }
 
-    .to-her span {
-      color: #ff94c2;
-    }
+    .to-her span { color: #ff94c2; }
 
     .caption {
       font-size: clamp(0.95rem, 2.2vw, 1.08rem);
       font-weight: 300;
-      color: rgba(255, 255, 255, 0.65
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 34px;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .cell {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 166, 206, 0.24);
+      border-radius: 26px;
+      padding: 20px 8px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .val {
+      font-size: clamp(1.9rem, 5.2vw, 3rem);
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .unit {
+      margin-top: 9px;
+      font-size: 0.84rem;
+      color: #ffadd1;

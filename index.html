@@ -1,56 +1,77 @@
-<!-- ضع هذا داخل <body> بدل <audio> -->
-<div id="yt-wrap" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
-  <div id="player"></div>
-</div>
-
-<script>
-  const YT_VIDEO_ID = "6eRqQImINlU";
-  let ytPlayer = null;
-  let ytReady = false;
-  let wantPlay = false;
-
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-
-  window.onYouTubeIframeAPIReady = function () {
-    ytPlayer = new YT.Player("player", {
-      videoId: YT_VIDEO_ID,
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        loop: 1,
-        playlist: YT_VIDEO_ID,
-        playsinline: 1
-      },
-      events: {
-        onReady: () => {
-          ytReady = true;
-          if (wantPlay) startSong();
-        }
-      }
-    });
-  };
-
-  function startSong() {
-    wantPlay = true;
-    if (!ytReady || !ytPlayer) return;
-    try {
-      ytPlayer.unMute();
-      ytPlayer.setVolume(100);
-      ytPlayer.playVideo();
-      audioBtn.textContent = "إيقاف الأغنية";
-    } catch {
-      audioBtn.textContent = "اضغط لتشغيل الأغنية";
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى جوجو — 2027</title>
+  <style>
+    :root {
+      --bg: #050507;
+      --card: rgba(255, 240, 246, 0.06);
+      --border: rgba(255, 166, 201, 0.34);
+      --pink: #ff6aa2;
+      --pink-soft: #ffc2da;
+      --text: #fff8fb;
+      --muted: rgba(255, 228, 239, 0.78);
     }
-  }
 
-  function stopSong() {
-    wantPlay = false;
-    if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-    audioBtn.textContent = "تشغيل الأغنية";
-  }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  // استدعِ startSong() داخل celebrate()
-  // وفي زر audioBtn بدّل بين startSong() و stopSong()
-</script>
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255, 106, 162, 0.25), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(255, 194, 218, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      overflow-x: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: clamp(24px, 5vw, 44px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--pink-soft);
+      background: rgba(255, 106, 162, 0.14);
+      border: 1px solid rgba(255, 194, 218, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4.6vw, 2.65rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 0 28px rgba(255, 106, 162, 0.4);
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(0.98rem, 2.

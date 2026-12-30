@@ -123,10 +123,10 @@
     .preview-tiny {
       font-family: inherit;
       background: transparent;
-      color: rgba(255, 255, 255, 0.42);
+      color: rgba(255, 255, 255, 0.52);
       border: 0;
       padding: 8px 10px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -237,3 +237,108 @@
 يا رب تكون هالسنة بداية لايام حلوة تجمعنا وتكون مليانة حب ورضا وفرح وما يحرمني منك ولا من صوتك ولا من ضحكتك
 
 سنة جديدة وانتي فيها حبيبتي وامنيتي واجمل شي بقلبي احبك يا جوجو اكثر مما تتخيلين`;
+
+    // 1 يناير 2027 الساعة 00:00:00 بالتوقيت المحلي
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+    const dEl = document.getElementById("d");
+    const hEl = document.getElementById("h");
+    const mEl = document.getElementById("m");
+    const sEl = document.getElementById("s");
+    const ending = document.getElementById("ending");
+    const finalMessage = document.getElementById("finalMessage");
+    const previewBtn = document.getElementById("previewBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const ytFrame = document.getElementById("yt-frame");
+    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+    let isPlaying = false;
+    let typeTimer = null;
+    let burstTimers = [];
+
+    function typeMessage(text) {
+      if (typeTimer) clearTimeout(typeTimer);
+      finalMessage.textContent = "";
+      let i = 0;
+      function step() {
+        if (i <= text.length) {
+          finalMessage.textContent = text.slice(0, i);
+          const cursor = document.createElement("span");
+          cursor.className = "cursor";
+          finalMessage.appendChild(cursor);
+          i++;
+          typeTimer = setTimeout(step, 32);
+        } else {
+          finalMessage.textContent = text;
+        }
+      }
+      step();
+    }
+
+    function startSong() {
+      isPlaying = true;
+      audioBtn.textContent = "❚❚ إيقاف الأغنية";
+      if (!ytFrame.src) {
+        ytFrame.src = "https://www.youtube.com/embed/6eRqQImINlU?autoplay=1&loop=1&playlist=6eRqQImINlU";
+      }
+    }
+
+    function stopSong() {
+      isPlaying = false;
+      audioBtn.textContent = "♪ شغّل الأغنية";
+      ytFrame.src = "";
+    }
+
+    function runZeroPreview(withMusic) {
+      ending.style.display = "block";
+      typeMessage(MESSAGE_TEXT);
+      if (withMusic) startSong();
+      burstTimers.forEach((id) => clearTimeout(id));
+      burstTimers = [];
+      for (let i = 0; i < 6; i++) {
+        burstTimers.push(setTimeout(() => {
+          burst(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.45 + 50
+          );
+        }, i * 240));
+      }
+    }
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
+        if (ending.style.display !== "block") runZeroPreview(true);
+        return;
+      }
+      dEl.textContent = pad(Math.floor(diff / 86400000));
+      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
+      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+
+    previewBtn.addEventListener("click", () => runZeroPreview(true));
+    audioBtn.addEventListener("click", () => {
+      if (!isPlaying) startSong();
+      else stopSong();
+    });
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    const sparks = [];
+    const hearts = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initHearts() {
+      hearts.length = 0;
+      const count = window.innerWidth < 520 ? 10 : 16;
+      for (let i = 0; i < count; i++) {
+        hearts.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          s: Math.

@@ -189,7 +189,8 @@
 
 احبككككككككككككككككك`;
 
-      const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      // اختبار مؤقت: بعد 3 دقائق من فتح الصفحة — أعده إلى new Date(2027, 0, 1, 0, 0, 0).getTime() بعد التجربة
+      const target = Date.now() + 3 * 60 * 1000;
       const dEl = document.getElementById("d");
       const hEl = document.getElementById("h");
       const mEl = document.getElementById("m");

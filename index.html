@@ -74,4 +74,280 @@
 
     .sub {
       color: var(--muted);
-      font-size: clamp(0.98rem, 2.
+      font-size: clamp(0.98rem, 2.2vw, 1.1rem);
+      margin-bottom: 26px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .box {
+      background: rgba(12, 10, 14, 0.72);
+      border: 1px solid rgba(255, 194, 218, 0.24);
+      border-radius: 22px;
+      padding: 18px 8px;
+    }
+
+    .num {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--pink-soft);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .lbl {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ff5d9e, #ff9ec4);
+      color: #1c0510;
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    #ending {
+      display: none;
+      margin-top: 26px;
+      padding: 22px 18px;
+      border-radius: 24px;
+      background: rgba(255, 106, 162, 0.1);
+      border: 1px solid rgba(255, 194, 218, 0.3);
+    }
+
+    #ending h2 {
+      color: var(--pink-soft);
+      font-size: clamp(1.3rem, 3.4vw, 1.8rem);
+      margin-bottom: 10px;
+    }
+
+    #ending p {
+      font-size: 1.1rem;
+      line-height: 1.95;
+      white-space: pre-line;
+    }
+
+    #yt-wrap {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <main class="card">
+    <div class="badge">♡ 2027 • لجوجو</div>
+    <h1>أقرب لحظة حلوة لنا</h1>
+    <p class="sub">نعدّ الثواني معاً حتى بداية 2027</p>
+
+    <section class="grid">
+      <div class="box"><div class="num" id="d">00</div><div class="lbl">أيام</div></div>
+      <div class="box"><div class="num" id="h">00</div><div class="lbl">ساعات</div></div>
+      <div class="box"><div class="num" id="m">00</div><div class="lbl">دقائق</div></div>
+      <div class="box"><div class="num" id="s">00</div><div class="lbl">ثواني</div></div>
+    </section>
+
+    <div class="btns">
+      <button class="btn-soft" id="audioBtn" type="button">تشغيل الأغنية</button>
+      <!-- زر معاينة مؤقت للاختبار — احذفه لاحقاً -->
+      <button class="btn-pink" id="previewBtn" type="button">معاينة لحظة الصفر</button>
+    </div>
+
+    <section id="ending">
+      <h2>كل عام وأنتِ أجمل بداية</h2>
+      <p id="finalMessage">اكتب كلامك هنا لجوجو، وبيطلع أول ما ينتهي العدّاد.</p>
+    </section>
+  </main>
+
+  <div id="yt-wrap"><div id="player"></div></div>
+
+  <script>
+    const target = new Date("2027-01-01T00:00:00").getTime();
+    const dEl = document.getElementById("d");
+    const hEl = document.getElementById("h");
+    const mEl = document.getElementById("m");
+    const sEl = document.getElementById("s");
+    const ending = document.getElementById("ending");
+    const previewBtn = document.getElementById("previewBtn");
+    const audioBtn = document.getElementById("audioBtn");
+
+    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+    let done = false;
+
+    const YT_VIDEO_ID = "6eRqQImINlU";
+    let ytPlayer = null;
+    let ytReady = false;
+    let wantPlay = false;
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      try {
+        ytPlayer = new YT.Player("player", {
+          videoId: YT_VIDEO_ID,
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            loop: 1,
+            playlist: YT_VIDEO_ID,
+            playsinline: 1
+          },
+          events: {
+            onReady: () => {
+              ytReady = true;
+              if (wantPlay) startSong();
+            }
+          }
+        });
+      } catch (_) {}
+    };
+
+    function startSong() {
+      wantPlay = true;
+      if (!ytReady || !ytPlayer) return;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+        audioBtn.textContent = "إيقاف الأغنية";
+      } catch (_) {
+        audioBtn.textContent = "اضغط لتشغيل الأغنية";
+      }
+    }
+
+    function stopSong() {
+      wantPlay = false;
+      if (ytReady && ytPlayer) {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+      }
+      audioBtn.textContent = "تشغيل الأغنية";
+    }
+
+    function celebrate() {
+      if (done) return;
+      done = true;
+      ending.style.display = "block";
+      startSong();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => burst(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height * 0.5 + 50
+        ), i * 240);
+      }
+    }
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
+        celebrate();
+        return;
+      }
+      dEl.textContent = pad(Math.floor(diff / 86400000));
+      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
+      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+
+    previewBtn.addEventListener("click", () => {
+      done = false;
+      celebrate();
+    });
+
+    audioBtn.addEventListener("click", () => {
+      if (!wantPlay) startSong();
+      else stopSong();
+    });
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    const sparks = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function burst(x, y) {
+      const colors = ["#ff5d9e", "#ffc2da", "#ffffff", "#ff8fc2"];
+      for (let i = 0; i < 36; i++) {
+        const a = (Math.PI * 2 * i) / 36;
+        const sp = Math.random() * 4 + 1.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.life -= 0.017;
+        if (p.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    tick();
+    setInterval(tick, 1000);
+    loop();
+  </script>
+</body>
+</html>

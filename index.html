@@ -120,18 +120,6 @@
       cursor: pointer;
     }
 
-    .preview-tiny {
-      font-family: inherit;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.52);
-      border: 0;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
     #ending {
       display: none;
       margin-top: 30px;
@@ -207,8 +195,6 @@
 
     <div class="sound-row">
       <button class="sound-btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
-      <!-- زر معاينة مؤقت لك — احذفه قبل النشر النهائي -->
-      <button class="preview-tiny" id="previewBtn" type="button">معاينة</button>
     </div>
 
     <section id="ending">
@@ -238,7 +224,6 @@
 
 سنة جديدة وانتي فيها حبيبتي وامنيتي واجمل شي بقلبي احبك يا جوجو اكثر مما تتخيلين`;
 
-    // 1 يناير 2027 الساعة 00:00:00 بالتوقيت المحلي
     const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
 
     const dEl = document.getElementById("d");
@@ -247,7 +232,6 @@
     const sEl = document.getElementById("s");
     const ending = document.getElementById("ending");
     const finalMessage = document.getElementById("finalMessage");
-    const previewBtn = document.getElementById("previewBtn");
     const audioBtn = document.getElementById("audioBtn");
     const ytFrame = document.getElementById("yt-frame");
     const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
@@ -289,10 +273,10 @@
       ytFrame.src = "";
     }
 
-    function runZeroPreview(withMusic) {
+    function celebrateZero() {
       ending.style.display = "block";
       typeMessage(MESSAGE_TEXT);
-      if (withMusic) startSong();
+      startSong();
       burstTimers.forEach((id) => clearTimeout(id));
       burstTimers = [];
       for (let i = 0; i < 6; i++) {
@@ -309,7 +293,7 @@
       const diff = target - Date.now();
       if (diff <= 0) {
         dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
-        if (ending.style.display !== "block") runZeroPreview(true);
+        if (ending.style.display !== "block") celebrateZero();
         return;
       }
       dEl.textContent = pad(Math.floor(diff / 86400000));
@@ -318,7 +302,6 @@
       sEl.textContent = pad(Math.floor((diff / 1000) % 60));
     }
 
-    previewBtn.addEventListener("click", () => runZeroPreview(true));
     audioBtn.addEventListener("click", () => {
       if (!isPlaying) startSong();
       else stopSong();
@@ -341,4 +324,59 @@
         hearts.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          s: Math.
+          s: Math.random() * 5 + 4,
+          v: Math.random() * 0.35 + 0.14,
+          a: Math.random() * 0.16 + 0.05
+        });
+      }
+    }
+
+    function drawHeart(x, y, s, a) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(255, 148, 194, ${a})`;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.5, -s * 1.15, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.45, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function burst(x, y) {
+      const palette = ["#ffffff", "#ff94c2", "#ffd1e6"];
+      for (let i = 0; i < 34; i++) {
+        const a = (Math.PI * 2 * i) / 34;
+        const sp = Math.random() * 3.8 + 1.2;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: palette[i % palette.length] });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const h of hearts) {
+        h.y -= h.v;
+        if (h.y < -20) { h.y = canvas.height + 20; h.x = Math.random() * canvas.width; }
+        drawHeart(h.x, h.y, h.s, h.a);
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life -= 0.016;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", () => { resize(); initHearts(); });
+    resize();
+    initHearts();
+    tick();
+    setInterval(tick, 1000);
+    loop();
+  </script>
+</body>
+</html>

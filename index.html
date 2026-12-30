@@ -109,17 +109,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .preview {
-      font-family: inherit;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.65);
-      border: 0;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      cursor: pointer;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-    }
     #ending {
       display: none;
       margin-top: 28px;
@@ -170,7 +159,6 @@
     </section>
     <div class="actions">
       <button class="btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
-      <button class="preview" id="previewBtn" type="button">معاينة</button>
     </div>
     <section id="ending">
       <div class="title">كل سنة حبك أظل</div>
@@ -210,7 +198,6 @@
       const headingEl = document.getElementById("letterHeading");
       const msgEl = document.getElementById("finalMessage");
       const audioBtn = document.getElementById("audioBtn");
-      const previewBtn = document.getElementById("previewBtn");
       const ytFrame = document.getElementById("yt-frame");
       const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
 
@@ -252,11 +239,11 @@
           : "";
       }
 
-      function reveal(fromPreview) {
+      function reveal() {
         ending.style.display = "block";
         ending.scrollIntoView({ behavior: "smooth", block: "nearest" });
         typeText();
-        if (fromPreview || !playing) toggleSong(true);
+        if (!playing) toggleSong(true);
       }
 
       function tick() {
@@ -265,7 +252,7 @@
           dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
           if (!triggered) {
             triggered = true;
-            reveal(false);
+            reveal();
           }
           return;
         }
@@ -276,7 +263,6 @@
       }
 
       audioBtn.addEventListener("click", () => toggleSong());
-      previewBtn.addEventListener("click", () => reveal(true));
 
       const deco = document.getElementById("deco");
       const icons = ["♥", "✦", "♡", "✧", "⋆"];

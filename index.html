@@ -47,9 +47,7 @@
       will-change: transform;
       animation: rise linear infinite;
     }
-    .float-item.star {
-      color: rgba(255, 225, 240, 0.45);
-    }
+    .float-item.star { color: rgba(255, 225, 240, 0.45); }
     @keyframes rise {
       0% { transform: translateY(0) translateX(0) scale(0.95); opacity: 0; }
       12% { opacity: 1; }
@@ -183,8 +181,9 @@
   <iframe id="yt-frame" allow="autoplay; encrypted-media"></iframe>
 
   <script>
-    const HEADING = "جوجو بنوتي";
-    const MESSAGE = `سنة جديدة وانتي معي وهذا لحاله من اجمل الاشياء اللي ممكن ابدأ فيها سنتي الجديدة والله اني ما ابي من هالسنة شي كثر ما ابيك تكونين معي فيها بكل ايامها وتفاصيلها الحلوة والصعبة ابي اعيش معك ايام كثير وضحكات اكثر وذكريات ما تنسى ابي كل سنة تمر علينا نكون اقرب لبعض واكثر حب وتعلق
+    (function () {
+      const HEADING = "جوجو بنوتي";
+      const MESSAGE = `سنة جديدة وانتي معي وهذا لحاله من اجمل الاشياء اللي ممكن ابدأ فيها سنتي الجديدة والله اني ما ابي من هالسنة شي كثر ما ابيك تكونين معي فيها بكل ايامها وتفاصيلها الحلوة والصعبة ابي اعيش معك ايام كثير وضحكات اكثر وذكريات ما تنسى ابي كل سنة تمر علينا نكون اقرب لبعض واكثر حب وتعلق
 
 يا جوجو انتي مو مجرد شخص دخل حياتي انتي صرتي جزء من يومي وتفكيري وتفاصيلي صرتي اول شخص يجي ببالي اذا صحيت واخر شخص افكر فيه قبل انام وجودك بحياتي له شعور ما اقدر اوصفه بالكلام مهما حاولت انتي فرحتي وراحتي والوجه اللي احب اشوفه والكلام اللي ما امل منه
 
@@ -202,19 +201,100 @@
 
 احبككككككككككككككككك`;
 
-    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
-    const dEl = document.getElementById("d"), hEl = document.getElementById("h"), mEl = document.getElementById("m"), sEl = document.getElementById("s");
-    const ending = document.getElementById("ending"), headingEl = document.getElementById("letterHeading"), msgEl = document.getElementById("finalMessage");
-    const audioBtn = document.getElementById("audioBtn"), previewBtn = document.getElementById("previewBtn"), ytFrame = document.getElementById("yt-frame");
-    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+      const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      const dEl = document.getElementById("d");
+      const hEl = document.getElementById("h");
+      const mEl = document.getElementById("m");
+      const sEl = document.getElementById("s");
+      const ending = document.getElementById("ending");
+      const headingEl = document.getElementById("letterHeading");
+      const msgEl = document.getElementById("finalMessage");
+      const audioBtn = document.getElementById("audioBtn");
+      const previewBtn = document.getElementById("previewBtn");
+      const ytFrame = document.getElementById("yt-frame");
+      const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
 
-    let playing = false, timer = null;
+      let playing = false;
+      let timer = null;
+      let triggered = false;
 
-    function typeText() {
-      clearTimeout(timer);
-      headingEl.textContent = "";
-      msgEl.textContent = "";
-      let hi = 0, mi = 0;
-      const stepH = () => {
-        if (hi <= HEADING.length) { headingEl.textContent = HEADING.slice(0, hi++); timer = setTimeout(stepH, 95); }
-        else timer = setTimeout(stepM, 380);
+      function typeText() {
+        clearTimeout(timer);
+        headingEl.textContent = "";
+        msgEl.textContent = "";
+        let hi = 0;
+        let mi = 0;
+
+        function stepH() {
+          if (hi <= HEADING.length) {
+            headingEl.textContent = HEADING.slice(0, hi++);
+            timer = setTimeout(stepH, 95);
+          } else {
+            timer = setTimeout(stepM, 380);
+          }
+        }
+
+        function stepM() {
+          if (mi <= MESSAGE.length) {
+            const ch = MESSAGE[mi - 1];
+            msgEl.textContent = MESSAGE.slice(0, mi++);
+            timer = setTimeout(stepM, ch === "\n" ? 250 : 62);
+          }
+        }
+        stepH();
+      }
+
+      function toggleSong(forceOn) {
+        playing = typeof forceOn === "boolean" ? forceOn : !playing;
+        audioBtn.textContent = playing ? "❚❚ إيقاف الأغنية" : "♪ شغّل الأغنية";
+        ytFrame.src = playing
+          ? "https://www.youtube.com/embed/6eRqQImINlU?autoplay=1&loop=1&playlist=6eRqQImINlU"
+          : "";
+      }
+
+      function reveal(fromPreview) {
+        ending.style.display = "block";
+        ending.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        typeText();
+        if (fromPreview || !playing) toggleSong(true);
+      }
+
+      function tick() {
+        const diff = target - Date.now();
+        if (diff <= 0) {
+          dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
+          if (!triggered) {
+            triggered = true;
+            reveal(false);
+          }
+          return;
+        }
+        dEl.textContent = pad(Math.floor(diff / 86400000));
+        hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+        mEl.textContent = pad(Math.floor((diff / 60000) % 60));
+        sEl.textContent = pad(Math.floor((diff / 1000) % 60));
+      }
+
+      audioBtn.addEventListener("click", () => toggleSong());
+      previewBtn.addEventListener("click", () => reveal(true));
+
+      const deco = document.getElementById("deco");
+      const icons = ["♥", "✦", "♡", "✧", "⋆"];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("span");
+        const isStar = i % 2 === 1;
+        el.className = "float-item" + (isStar ? " star" : "");
+        el.textContent = icons[i % icons.length];
+        el.style.left = (Math.random() * 96) + "%";
+        el.style.fontSize = (isStar ? (13 + Math.random() * 10) : (18 + Math.random() * 14)) + "px";
+        el.style.animationDuration = (11 + Math.random() * 10) + "s";
+        el.style.animationDelay = (-Math.random() * 18) + "s";
+        deco.appendChild(el);
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>

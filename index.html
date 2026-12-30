@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>جوجو — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -11,7 +14,7 @@
       min-height: 100vh;
       background: #000000;
       color: #ffffff;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      font-family: "Alexandria", system-ui, -apple-system, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -24,8 +27,8 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 24%, rgba(255, 105, 168, 0.18), transparent 48%),
-        radial-gradient(circle at 50% 85%, rgba(255, 182, 213, 0.06), transparent 55%);
+        radial-gradient(circle at 50% 22%, rgba(255, 130, 185, 0.16), transparent 50%),
+        radial-gradient(circle at 50% 88%, rgba(255, 196, 224, 0.06), transparent 55%);
       pointer-events: none;
       z-index: 0;
     }
@@ -41,349 +44,32 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       text-align: center;
       padding: 12px 0;
     }
 
     .heart-top {
-      font-size: 1.4rem;
-      color: #ff6ea8;
-      text-shadow: 0 0 22px rgba(255, 110, 168, 0.65);
-      margin-bottom: 10px;
-      animation: pulse 2.4s ease-in-out infinite;
+      font-size: 1.5rem;
+      color: #ff85b8;
+      text-shadow: 0 0 24px rgba(255, 133, 184, 0.7);
+      margin-bottom: 12px;
+      animation: pulse 2.6s ease-in-out infinite;
     }
 
     .to-her {
-      font-size: clamp(2.1rem, 6vw, 3.3rem);
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      line-height: 1.15;
+      font-size: clamp(2rem, 5.8vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.25;
       margin-bottom: 8px;
-      text-shadow: 0 0 32px rgba(255, 110, 168, 0.28);
+      text-shadow: 0 0 36px rgba(255, 133, 184, 0.25);
     }
 
     .to-her span {
-      color: #ff7ab2;
+      color: #ff94c2;
     }
 
     .caption {
-      font-size: clamp(0.98rem, 2.4vw, 1.12rem);
-      color: rgba(255, 255, 255, 0.66);
-      margin-bottom: 34px;
-    }
-
-    .timer {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 26px;
-    }
-
-    .cell {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 122, 178, 0.22);
-      border-radius: 22px;
-      padding: 20px 8px 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .val {
-      font-size: clamp(2rem, 5.8vw, 3.2rem);
-      font-weight: 800;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
-
-    .unit {
-      margin-top: 9px;
-      font-size: 0.88rem;
-      color: #ff8ec0;
-      font-weight: 600;
-    }
-
-    .sound-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sound-btn {
-      background: rgba(255, 122, 178, 0.12);
-      color: #ffd6e8;
-      border: 1px solid rgba(255, 122, 178, 0.4);
-      border-radius: 999px;
-      padding: 10px 22px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .sound-btn:hover {
-      transform: translateY(-1px);
-      background: rgba(255, 122, 178, 0.2);
-    }
-
-    .preview-tiny {
-      background: transparent;
-      color: rgba(255, 255, 255, 0.38);
-      border: 0;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    .preview-tiny:hover {
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    #ending {
-      display: none;
-      margin-top: 30px;
-      padding: 28px 24px;
-      border-radius: 26px;
-      background: rgba(255, 110, 168, 0.07);
-      border: 1px solid rgba(255, 122, 178, 0.38);
-      box-shadow: 0 20px 60px rgba(255, 110, 168, 0.12);
-      animation: fadeUp 0.7s ease both;
-    }
-
-    #ending .title {
-      color: #ff8ec0;
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    #finalMessage {
-      font-size: clamp(1.12rem, 2.6vw, 1.32rem);
-      line-height: 2;
-      color: #fff7fb;
-      white-space: pre-line;
-    }
-
-    #yt-box {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(1.14); opacity: 1; }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 520px) {
-      .timer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="fx"></canvas>
-
-  <main class="scene">
-    <div class="heart-top">♥</div>
-    <h1 class="to-her">2027 مع <span>جوجو</span></h1>
-    <p class="caption">باقي على أول لحظة أحبك فيها من جديد</p>
-
-    <section class="timer" aria-label="العد التنازلي">
-      <div class="cell"><div class="val" id="d">00</div><div class="unit">أيام</div></div>
-      <div class="cell"><div class="val" id="h">00</div><div class="unit">ساعات</div></div>
-      <div class="cell"><div class="val" id="m">00</div><div class="unit">دقائق</div></div>
-      <div class="cell"><div class="val" id="s">00</div><div class="unit">ثواني</div></div>
-    </section>
-
-    <div class="sound-row">
-      <button class="sound-btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
-      <!-- اختبار مؤقت لك — احذفه قبل النشر النهائي -->
-      <button class="preview-tiny" id="previewBtn" type="button">معاينة</button>
-    </div>
-
-    <section id="ending">
-      <div class="title">كل سنة حبك أظل</div>
-      <!-- ضع كلامك هنا -->
-      <p id="finalMessage">اكتب كلامك هنا لجوجو، وبيطلع أول ما ينتهي العدّاد.</p>
-    </section>
-  </main>
-
-  <div id="yt-box"><div id="player"></div></div>
-
-  <script>
-    const target = new Date("2027-01-01T00:00:00").getTime();
-    const dEl = document.getElementById("d");
-    const hEl = document.getElementById("h");
-    const mEl = document.getElementById("m");
-    const sEl = document.getElementById("s");
-    const ending = document.getElementById("ending");
-    const previewBtn = document.getElementById("previewBtn");
-    const audioBtn = document.getElementById("audioBtn");
-    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
-
-    let done = false;
-    let isPlaying = false;
-    let ytPlayer = null;
-    let ytReady = false;
-
-    function tick() {
-      const diff = target - Date.now();
-      if (diff <= 0) {
-        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
-        celebrate();
-        return;
-      }
-      dEl.textContent = pad(Math.floor(diff / 86400000));
-      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
-      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
-      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
-    }
-
-    function startSong() {
-      isPlaying = true;
-      audioBtn.textContent = "❚❚ إيقاف الأغنية";
-      if (!ytReady || !ytPlayer) return;
-      try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-      } catch (_) {}
-    }
-
-    function stopSong() {
-      isPlaying = false;
-      audioBtn.textContent = "♪ شغّل الأغنية";
-      if (ytReady && ytPlayer) {
-        try { ytPlayer.pauseVideo(); } catch (_) {}
-      }
-    }
-
-    function celebrate() {
-      if (done) return;
-      done = true;
-      ending.style.display = "block";
-      startSong();
-      for (let i = 0; i < 7; i++) {
-        setTimeout(() => burst(
-          Math.random() * canvas.width,
-          Math.random() * canvas.height * 0.45 + 50
-        ), i * 240);
-      }
-    }
-
-    previewBtn.addEventListener("click", () => {
-      done = false;
-      celebrate();
-    });
-
-    audioBtn.addEventListener("click", () => {
-      if (!isPlaying) startSong();
-      else stopSong();
-    });
-
-    const canvas = document.getElementById("fx");
-    const ctx = canvas.getContext("2d");
-    const sparks = [];
-    const hearts = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    function initHearts() {
-      hearts.length = 0;
-      const count = window.innerWidth < 520 ? 10 : 16;
-      for (let i = 0; i < count; i++) {
-        hearts.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          s: Math.random() * 5 + 4,
-          v: Math.random() * 0.35 + 0.15,
-          a: Math.random() * 0.18 + 0.05
-        });
-      }
-    }
-
-    function drawHeart(x, y, s, a) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = `rgba(255, 122, 178, ${a})`;
-      ctx.beginPath();
-      ctx.moveTo(0, s * 0.35);
-      ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.5, -s * 1.15, 0, -s * 0.45);
-      ctx.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.45, 0, s * 0.35);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function burst(x, y) {
-      const palette = ["#ffffff", "#ff7ab2", "#ffc4de"];
-      for (let i = 0; i < 38; i++) {
-        const a = (Math.PI * 2 * i) / 38;
-        const sp = Math.random() * 4 + 1.4;
-        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: palette[i % palette.length] });
-      }
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const h of hearts) {
-        h.y -= h.v;
-        if (h.y < -20) {
-          h.y = canvas.height + 20;
-          h.x = Math.random() * canvas.width;
-        }
-        drawHeart(h.x, h.y, h.s, h.a);
-      }
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.017;
-        if (p.life <= 0) { sparks.splice(i, 1); continue; }
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    }
-
-    window.addEventListener("resize", () => { resize(); initHearts(); });
-    resize();
-    initHearts();
-    tick();
-    setInterval(tick, 1000);
-    loop();
-
-    const ytTag = document.createElement("script");
-    ytTag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(ytTag);
-    window.onYouTubeIframeAPIReady = function () {
-      try {
-        ytPlayer = new YT.Player("player", {
-          videoId: "6eRqQImINlU",
-          playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: "6eRqQImINlU", playsinline: 1 },
-          events: {
-            onReady: () => {
-              ytReady = true;
-              if (isPlaying) startSong();
-            }
-          }
-        });
-      } catch (_) {}
-    };
-  </script>
-</body>
-</html>
+      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.65

@@ -3,32 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إلى جوجو — 2027</title>
+  <title>Jojo — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050507;
-      --card: rgba(255, 240, 246, 0.06);
-      --border: rgba(255, 166, 201, 0.34);
-      --pink: #ff6aa2;
-      --pink-soft: #ffc2da;
-      --text: #fff8fb;
-      --muted: rgba(255, 228, 239, 0.78);
+      --bg: #000000;
+      --surface: #0a0a0c;
+      --ink: #ffffff;
+      --muted: rgba(255, 255, 255, 0.62);
+      --pink: #ff6ea8;
+      --pink-glow: rgba(255, 110, 168, 0.34);
+      --line: rgba(255, 255, 255, 0.14);
+      --line-pink: rgba(255, 110, 168, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
     body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(255, 106, 162, 0.25), transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(255, 194, 218, 0.12), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       display: grid;
       place-items: center;
-      padding: 22px;
-      overflow-x: hidden;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* توهج خلفي خفيف جداً بدون ما يطفي الألوان */
+    .ambient {
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 110, 168, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.04), transparent 45%);
+      pointer-events: none;
+      z-index: 0;
     }
 
     canvas {
@@ -38,316 +54,50 @@
       z-index: 1;
     }
 
-    .card {
+    .wrap {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 680px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 32px;
-      padding: clamp(24px, 5vw, 44px);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      max-width: 700px;
       text-align: center;
     }
 
-    .badge {
+    .top-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.88rem;
-      color: var(--pink-soft);
-      background: rgba(255, 106, 162, 0.14);
-      border: 1px solid rgba(255, 194, 218, 0.3);
-      padding: 6px 16px;
+      gap: 8px;
+      padding: 7px 18px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      border: 1px solid var(--line-pink);
+      background: rgba(255, 110, 168, 0.08);
+      color: #ffc4dc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4.6vw, 2.65rem);
-      font-weight: 800;
+      font-size: clamp(2rem, 5.5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.18;
+      color: var(--ink);
+      text-shadow: 0 0 36px var(--pink-glow);
       margin-bottom: 10px;
-      text-shadow: 0 0 28px rgba(255, 106, 162, 0.4);
     }
 
-    .sub {
+    h1 span {
+      color: var(--pink);
+    }
+
+    .lead {
+      font-size: clamp(1rem, 2.3vw, 1.18rem);
       color: var(--muted);
-      font-size: clamp(0.98rem, 2.2vw, 1.1rem);
-      margin-bottom: 26px;
+      margin-bottom: 34px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 26px;
-    }
-
-    .box {
-      background: rgba(12, 10, 14, 0.72);
-      border: 1px solid rgba(255, 194, 218, 0.24);
-      border-radius: 22px;
-      padding: 18px 8px;
-    }
-
-    .num {
-      font-size: clamp(1.8rem, 5vw, 3rem);
-      font-weight: 800;
-      color: var(--pink-soft);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-    }
-
-    .lbl {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-pink {
-      background: linear-gradient(135deg, #ff5d9e, #ff9ec4);
-      color: #1c0510;
-    }
-
-    .btn-soft {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    #ending {
-      display: none;
-      margin-top: 26px;
-      padding: 22px 18px;
-      border-radius: 24px;
-      background: rgba(255, 106, 162, 0.1);
-      border: 1px solid rgba(255, 194, 218, 0.3);
-    }
-
-    #ending h2 {
-      color: var(--pink-soft);
-      font-size: clamp(1.3rem, 3.4vw, 1.8rem);
-      margin-bottom: 10px;
-    }
-
-    #ending p {
-      font-size: 1.1rem;
-      line-height: 1.95;
-      white-space: pre-line;
-    }
-
-    #yt-wrap {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    @media (max-width: 520px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="fx"></canvas>
-
-  <main class="card">
-    <div class="badge">♡ 2027 • لجوجو</div>
-    <h1>أقرب لحظة حلوة لنا</h1>
-    <p class="sub">نعدّ الثواني معاً حتى بداية 2027</p>
-
-    <section class="grid">
-      <div class="box"><div class="num" id="d">00</div><div class="lbl">أيام</div></div>
-      <div class="box"><div class="num" id="h">00</div><div class="lbl">ساعات</div></div>
-      <div class="box"><div class="num" id="m">00</div><div class="lbl">دقائق</div></div>
-      <div class="box"><div class="num" id="s">00</div><div class="lbl">ثواني</div></div>
-    </section>
-
-    <div class="btns">
-      <button class="btn-soft" id="audioBtn" type="button">تشغيل الأغنية</button>
-      <!-- زر معاينة مؤقت للاختبار — احذفه لاحقاً -->
-      <button class="btn-pink" id="previewBtn" type="button">معاينة لحظة الصفر</button>
-    </div>
-
-    <section id="ending">
-      <h2>كل عام وأنتِ أجمل بداية</h2>
-      <p id="finalMessage">اكتب كلامك هنا لجوجو، وبيطلع أول ما ينتهي العدّاد.</p>
-    </section>
-  </main>
-
-  <div id="yt-wrap"><div id="player"></div></div>
-
-  <script>
-    const target = new Date("2027-01-01T00:00:00").getTime();
-    const dEl = document.getElementById("d");
-    const hEl = document.getElementById("h");
-    const mEl = document.getElementById("m");
-    const sEl = document.getElementById("s");
-    const ending = document.getElementById("ending");
-    const previewBtn = document.getElementById("previewBtn");
-    const audioBtn = document.getElementById("audioBtn");
-
-    const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
-    let done = false;
-
-    const YT_VIDEO_ID = "6eRqQImINlU";
-    let ytPlayer = null;
-    let ytReady = false;
-    let wantPlay = false;
-
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-
-    window.onYouTubeIframeAPIReady = function () {
-      try {
-        ytPlayer = new YT.Player("player", {
-          videoId: YT_VIDEO_ID,
-          playerVars: {
-            autoplay: 0,
-            controls: 0,
-            loop: 1,
-            playlist: YT_VIDEO_ID,
-            playsinline: 1
-          },
-          events: {
-            onReady: () => {
-              ytReady = true;
-              if (wantPlay) startSong();
-            }
-          }
-        });
-      } catch (_) {}
-    };
-
-    function startSong() {
-      wantPlay = true;
-      if (!ytReady || !ytPlayer) return;
-      try {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.playVideo();
-        audioBtn.textContent = "إيقاف الأغنية";
-      } catch (_) {
-        audioBtn.textContent = "اضغط لتشغيل الأغنية";
-      }
-    }
-
-    function stopSong() {
-      wantPlay = false;
-      if (ytReady && ytPlayer) {
-        try { ytPlayer.pauseVideo(); } catch (_) {}
-      }
-      audioBtn.textContent = "تشغيل الأغنية";
-    }
-
-    function celebrate() {
-      if (done) return;
-      done = true;
-      ending.style.display = "block";
-      startSong();
-      for (let i = 0; i < 6; i++) {
-        setTimeout(() => burst(
-          Math.random() * canvas.width,
-          Math.random() * canvas.height * 0.5 + 50
-        ), i * 240);
-      }
-    }
-
-    function tick() {
-      const diff = target - Date.now();
-      if (diff <= 0) {
-        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
-        celebrate();
-        return;
-      }
-      dEl.textContent = pad(Math.floor(diff / 86400000));
-      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
-      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
-      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
-    }
-
-    previewBtn.addEventListener("click", () => {
-      done = false;
-      celebrate();
-    });
-
-    audioBtn.addEventListener("click", () => {
-      if (!wantPlay) startSong();
-      else stopSong();
-    });
-
-    const canvas = document.getElementById("fx");
-    const ctx = canvas.getContext("2d");
-    const sparks = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    function burst(x, y) {
-      const colors = ["#ff5d9e", "#ffc2da", "#ffffff", "#ff8fc2"];
-      for (let i = 0; i < 36; i++) {
-        const a = (Math.PI * 2 * i) / 36;
-        const sp = Math.random() * 4 + 1.5;
-        sparks.push({
-          x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp,
-          life: 1,
-          color: colors[i % colors.length]
-        });
-      }
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.life -= 0.017;
-        if (p.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-    tick();
-    setInterval(tick, 1000);
-    loop();
-  </script>
-</body>
-</html>
+      gap: 14px;
+      margin-bottom:

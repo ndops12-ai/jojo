@@ -5,122 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>جوجو — 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       min-height: 100vh;
-      background: #000000;
-      color: #ffffff;
-      font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
       overflow-x: hidden;
     }
-
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 50% 22%, rgba(255, 130, 185, 0.18), transparent 52%),
-        radial-gradient(circle at 20% 80%, rgba(255, 170, 212, 0.08), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(255, 120, 180, 0.07), transparent 45%);
+      background: radial-gradient(circle at 50% 22%, rgba(255,130,185,.2), transparent 55%);
       pointer-events: none;
-      z-index: 0;
     }
-
     canvas#fx {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 1;
     }
-
     .scene {
       position: relative;
-      z-index: 10;
+      z-index: 2;
       width: 100%;
       max-width: 680px;
       text-align: center;
-      padding: 12px 0;
     }
-
-    .heart-top {
-      font-size: 1.5rem;
-      color: #ff85b8;
-      text-shadow: 0 0 24px rgba(255, 133, 184, 0.7);
-      margin-bottom: 12px;
-      animation: pulse 2.6s ease-in-out infinite;
-    }
-
-    .to-her {
-      font-size: clamp(2rem, 5.8vw, 3.1rem);
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 8px;
-      text-shadow: 0 0 36px rgba(255, 133, 184, 0.25);
-    }
-
-    .to-her span { color: #ff94c2; }
-
-    .caption {
-      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.68);
-      margin-bottom: 34px;
-    }
-
+    .heart-top { font-size: 1.6rem; color: #ff85b8; margin-bottom: 10px; }
+    h1 { font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 800; margin-bottom: 8px; }
+    h1 span { color: #ff94c2; }
+    .caption { color: rgba(255,255,255,.7); margin-bottom: 30px; }
     .timer {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
-
     .cell {
-      background: rgba(14, 10, 15, 0.92);
-      border: 1px solid rgba(255, 166, 206, 0.28);
-      border-radius: 26px;
-      padding: 20px 8px 16px;
+      background: rgba(20,12,18,.88);
+      border: 1px solid rgba(255,166,206,.28);
+      border-radius: 24px;
+      padding: 18px 8px;
     }
-
-    .val {
-      font-size: clamp(1.9rem, 5.2vw, 3rem);
-      font-weight: 700;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-    }
-
-    .unit {
-      margin-top: 9px;
-      font-size: 0.86rem;
-      color: #ffadd1;
-    }
-
-    .sound-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sound-btn {
+    .val { font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .unit { margin-top: 6px; font-size: .85rem; color: #ffadd1; }
+    .actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
       font-family: inherit;
-      background: rgba(255, 148, 194, 0.16);
+      background: rgba(255,148,194,.16);
       color: #ffe0ee;
-      border: 1px solid rgba(255, 148, 194, 0.42);
+      border: 1px solid rgba(255,148,194,.42);
       border-radius: 999px;
-      padding: 10px 24px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      padding: 10px 22px;
+      font-size: .9rem;
       cursor: pointer;
+    }
+    .preview {
+      font-family: inherit;
+      background: transparent;
+      color: rgba(255,255,255,.6);
+      border: 0;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+    #ending {
+      display: none;
+      margin-top: 28px;
+      padding: 30px 24px;
+      border-radius: 28px;
+      background: rgba(18,11,17,.92);
+      border: 1px solid rgba(255,166,206,.34);
+      text-align: right;
+    }
+    #letterHeading {
+      text-align: center;
+      font-size: clamp(1.35rem, 3vw, 1.7rem);
+      font-weight: 700;
+      color: #ff9ec8;
+      margin-bottom: 18px;
+    }
+    #finalMessage {
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      line-height: 2.2;
+      white-space: pre-line;
+      color: #fff7fb;
+    }
+    #yt-frame { position: fixed; width: 1px; height: 1px; opacity: 0; border: 0; pointer-events: none; }
+    @media (max-width: 520px) { .timer { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <main class="scene">
+    <div class="heart-top">♥</div>
+    <h1>2027 مع <span>جوجو</span></h1>
+    <p class="caption">باقي على أول لحظة أحبك فيها من جديد</p>
+    <section class="timer">
+      <div class="cell"><div class="val" id="d">00</div><div class="unit">أيام</div></div>
+      <div class="cell"><div class="val" id="h">00</div><div class="unit">ساعات</div></div>
+      <div class="cell"><div class="val" id="m">00</div><div class="unit">دقائق</div></div>
+      <div class="cell"><div class="val" id="s">00</div><div class="unit">ثواني</div></div>
+    </section>
+    <div class="actions">
+      <button class="btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
+      <button class="preview" id="previewBtn" type="button">معاينة</button>
+    </div>
+    <section id="ending">
+      <div id="letterHeading"></div>
+      <p id="finalMessage"></p>
+    </section>
+  </main>
+  <iframe id="yt-frame" allow="autoplay; encrypted-media"></iframe>
+
+  <script>
+    const HEADING = "جوجو بنوتي";
+    const MESSAGE = `سنة جديدة وانتي معي وهذا لحاله من اجمل الاشياء اللي ممكن ابدأ فيها سنتي الجديدة والله اني ما ابي من هالسنة شي كثر ما ابيك تكونين معي فيها بكل ايامها وتفاصيلها الحلوة والصعبة ابي اعيش معك ايام كثير وضحكات اكثر وذكريات ما تنسى ابي كل سنة تمر علينا نكون اقرب لبعض واكثر حب وتعلق
+
+يا جوجو انتي مو مجرد شخص دخل حياتي انتي صرتي جزء من يومي وتفكيري وتفاصيلي صرتي اول شخص يجي ببالي اذا صحيت واخر شخص افكر فيه قبل انام وجودك بحياتي له شعور ما اقدر اوصفه بالكلام مهما حاولت انتي فرحتي وراحتي والوجه اللي احب اشوفه والكلام اللي ما امل منه
+
+ابي هالسنة تكون سنة تحقيق امنياتك وفرحتك وراحة بالك ابي اشوفك مبسوطة دايم واشوف ضحكتك اللي احبها وما اشوف في عيونك الا الفرح واذا مرت عليك ايام صعبة ابي اكون لك شخص يهونها عليك ويسمعك ويوقف معك ويذكرك دايم انك غالية وعزيزة ومكانتك بقلبي كبيرة
+
+تدرين وش امنيتي

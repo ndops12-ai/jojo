@@ -109,6 +109,14 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .btn.needs-tap {
+      animation: pulseBtn 1.4s ease-in-out infinite;
+      border-color: #ff94c2;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
     #ending {
       display: none;
       margin-top: 28px;
@@ -189,8 +197,7 @@
 
 احبككككككككككككككككك`;
 
-      // اختبار مؤقت: بعد 3 دقائق من فتح الصفحة — أعده إلى new Date(2027, 0, 1, 0, 0, 0).getTime() بعد التجربة
-      const target = Date.now() + 3 * 60 * 1000;
+      const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
       const dEl = document.getElementById("d");
       const hEl = document.getElementById("h");
       const mEl = document.getElementById("m");
@@ -232,19 +239,29 @@
         stepH();
       }
 
-      function toggleSong(forceOn) {
-        playing = typeof forceOn === "boolean" ? forceOn : !playing;
-        audioBtn.textContent = playing ? "❚❚ إيقاف الأغنية" : "♪ شغّل الأغنية";
-        ytFrame.src = playing
-          ? "https://www.youtube.com/embed/6eRqQImINlU?autoplay=1&loop=1&playlist=6eRqQImINlU"
-          : "";
+      function setSong(state, fromAuto) {
+        playing = state;
+        audioBtn.classList.remove("needs-tap");
+        if (playing) {
+          audioBtn.textContent = "❚❚ إيقاف الأغنية";
+          ytFrame.src = "https://www.youtube.com/embed/6eRqQImINlU?autoplay=1&loop=1&playlist=6eRqQImINlU";
+          if (fromAuto) {
+            audioBtn.textContent = "♪ اضغط لتشغيل الأغنية";
+            audioBtn.classList.add("needs-tap");
+          }
+        } else {
+          audioBtn.textContent = "♪ شغّل الأغنية";
+          ytFrame.src = "";
+        }
       }
 
       function reveal() {
         ending.style.display = "block";
         ending.scrollIntoView({ behavior: "smooth", block: "nearest" });
         typeText();
-        if (!playing) toggleSong(true);
+        if (!playing) {
+          setSong(true, true);
+        }
       }
 
       function tick() {
@@ -263,7 +280,14 @@
         sEl.textContent = pad(Math.floor((diff / 1000) % 60));
       }
 
-      audioBtn.addEventListener("click", () => toggleSong());
+      audioBtn.addEventListener("click", () => {
+        if (audioBtn.classList.contains("needs-tap")) {
+          ytFrame.src = "";
+          setTimeout(() => setSong(true, false), 60);
+          return;
+        }
+        setSong(!playing, false);
+      });
 
       const deco = document.getElementById("deco");
       const icons = ["♥", "✦", "♡", "✧", "⋆"];

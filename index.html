@@ -312,4 +312,92 @@
       const diff = target - Date.now();
       if (diff <= 0) {
         dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = "00";
-        if (
+        if (ending.style.display !== "block") celebrateZero(true);
+        return;
+      }
+      dEl.textContent = pad(Math.floor(diff / 86400000));
+      hEl.textContent = pad(Math.floor((diff / 3600000) % 24));
+      mEl.textContent = pad(Math.floor((diff / 60000) % 60));
+      sEl.textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+
+    audioBtn.addEventListener("click", () => {
+      if (!isPlaying) startSong();
+      else stopSong();
+    });
+
+    previewBtn.addEventListener("click", () => celebrateZero(true));
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    const sparks = [];
+    const hearts = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initHearts() {
+      hearts.length = 0;
+      const count = window.innerWidth < 520 ? 10 : 16;
+      for (let i = 0; i < count; i++) {
+        hearts.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          s: Math.random() * 5 + 4,
+          v: Math.random() * 0.35 + 0.14,
+          a: Math.random() * 0.16 + 0.05
+        });
+      }
+    }
+
+    function drawHeart(x, y, s, a) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(255, 148, 194, ${a})`;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.45, -s * 0.5, -s * 1.15, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.15, s, -s * 0.45, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function burst(x, y) {
+      const palette = ["#ffffff", "#ff94c2", "#ffd1e6"];
+      for (let i = 0; i < 34; i++) {
+        const a = (Math.PI * 2 * i) / 34;
+        const sp = Math.random() * 3.8 + 1.2;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: palette[i % palette.length] });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const h of hearts) {
+        h.y -= h.v;
+        if (h.y < -20) { h.y = canvas.height + 20; h.x = Math.random() * canvas.width; }
+        drawHeart(h.x, h.y, h.s, h.a);
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.life -= 0.016;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", () => { resize(); initHearts(); });
+    resize();
+    initHearts();
+    tick();
+    setInterval(tick, 1000);
+    loop();
+  </script>
+</body>
+</html>

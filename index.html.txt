@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى جوجو — 2027</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .glow {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 77, 121, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+    .box { position: relative; z-index: 2; padding: 24px; max-width: 680px; width: 100%; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0; }
+    .card { border: 1px solid rgba(255, 179, 198, 0.25); border-radius: 16px; padding: 16px 8px; background: rgba(255,255,255,0.02); }
+    .num { font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 700; color: #ffb3c6; }
+    button {
+      background: #ff4d79; color: #fff; border: 0; border-radius: 999px;
+      padding: 12px 24px; font-size: 1rem; cursor: pointer;
+    }
+    #celebration { display: none; margin-top: 16px; }
+    #msg { margin-top: 18px; font-size: 1.25rem; line-height: 1.9; color: #ffe5ec; min-height: 110px; }
+    canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="glow"></div>
+
+  <div class="box" id="countdown-view">
+    <p style="color:#ffb3c6;">عدّنا التنازلي معاً</p>
+    <h1 style="margin-top:8px;">إلى عام 2027 يا جوجو</h1>
+    <div class="grid">
+      <div class="card"><div class="num" id="d">00</div><div>أيام</div></div>
+      <div class="card"><div class="num" id="h">00</div><div>ساعات</div></div>
+      <div class="card"><div class="num" id="m">00</div><div>دقائق</div></div>
+      <div class="card"><div class="num" id="s">00</div><div>ثواني</div></div>
+    </div>
+    <button id="preview-btn" type="button">معاينة لحظة الصفر</button>
+  </div>
+
+  <div class="box" id="celebration">
+    <h1 style="color:#ff85a1;">كل عام وأنتِ أجمل بداياتي يا جوجو</h1>
+    <div id="msg"></div>
+    <audio id="bgm" src="song.mp3" controls loop style="margin-top:16px; width:100%;"></audio>
+  </div>
+
+  <script>
+    const target = new Date("2027-01-01T00:00:00").getTime();
+    const letter = "يا جوجو، دخول سنة جديدة وأنتِ معي يعني إن كل اللي جاي أهدى وأجمل. الله يديم ضحكتك ويبقى وجودك أمان لقلبي.";
+    let opened = false;
+
+    function typeText(text, el) {
+      let i = 0;
+      const t = setInterval(() => {
+        el.textContent += text[i++];
+        if (i >= text.length) clearInterval(t);
+      }, 45);
+    }
+
+    function openCelebration() {
+      if (opened) return;
+      opened = true;
+      document.getElementById("countdown-view").style.display = "none";
+      document.getElementById("celebration").style.display = "block";
+      typeText(letter, document.getElementById("msg"));
+      const audio = document.getElementById("bgm");
+      audio.play().catch(() => {});
+      startFireworks();
+    }
+
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("d").textContent = String(d).padStart(2, "0");
+      document.getElementById("h").textContent = String(h).padStart(2, "0");
+      document.getElementById("m").textContent = String(m).padStart(2, "0");
+      document.getElementById("s").textContent = String(s).padStart(2, "0");
+      if (diff === 0) openCelebration();
+    }
+
+    document.getElementById("preview-btn").addEventListener("click", openCelebration);
+    setInterval(tick, 1000);
+    tick();
+
+    function startFireworks() {
+      const c = document.getElementById("fx");
+      const ctx = c.getContext("2d");
+      const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+      resize();
+      addEventListener("resize", resize);
+      const sparks = [];
+      setInterval(() => {
+        const cx = Math.random() * c.width;
+        const cy = Math.random() * c.height * 0.6;
+        for (let i = 0; i < 28; i++) {
+          const a = (Math.PI * 2 * i) / 28;
+          const sp = 1.5 + Math.random() * 3.5;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 60 });
+        }
+      }, 650);
+      (function loop() {
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        ctx.fillRect(0, 0, c.width, c.height);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life--;
+          ctx.fillStyle = `hsla(${335 + (i % 30)}, 95%, 70%, ${p.life / 60})`;
+          ctx.fillRect(p.x, p.y, 3, 3);
+          if (p.life <= 0) sparks.splice(i, 1);
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+  </script>
+</body>
+</html>

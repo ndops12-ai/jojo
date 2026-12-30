@@ -97,7 +97,13 @@
       line-height: 1.05;
     }
     .unit { margin-top: 6px; font-size: 0.85rem; color: #ffadd1; }
-    .actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .actions {
+      display: none;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
     .btn {
       font-family: inherit;
       background: rgba(255, 148, 194, 0.16);
@@ -165,14 +171,14 @@
       <div class="cell"><div class="val" id="m">00</div><div class="unit">دقائق</div></div>
       <div class="cell"><div class="val" id="s">00</div><div class="unit">ثواني</div></div>
     </section>
-    <div class="actions">
-      <button class="btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
-    </div>
     <section id="ending">
       <div class="title">كل سنة حبك أظل</div>
       <div id="letterHeading"></div>
       <p id="finalMessage"></p>
     </section>
+    <div class="actions" id="actions">
+      <button class="btn" id="audioBtn" type="button">♪ شغّل الأغنية</button>
+    </div>
   </main>
   <iframe id="yt-frame" allow="autoplay; encrypted-media"></iframe>
 
@@ -203,6 +209,7 @@
       const mEl = document.getElementById("m");
       const sEl = document.getElementById("s");
       const ending = document.getElementById("ending");
+      const actions = document.getElementById("actions");
       const headingEl = document.getElementById("letterHeading");
       const msgEl = document.getElementById("finalMessage");
       const audioBtn = document.getElementById("audioBtn");
@@ -257,6 +264,7 @@
 
       function reveal() {
         ending.style.display = "block";
+        actions.style.display = "flex";
         ending.scrollIntoView({ behavior: "smooth", block: "nearest" });
         typeText();
         if (!playing) {
@@ -281,6 +289,7 @@
       }
 
       audioBtn.addEventListener("click", () => {
+        if (!triggered) return;
         if (audioBtn.classList.contains("needs-tap")) {
           ytFrame.src = "";
           setTimeout(() => setSong(true, false), 60);
